@@ -19,6 +19,16 @@ class CliTest(unittest.TestCase):
         self.assertIn('"id": "one"', output.getvalue())
         self.assertIn('"method": "GET"', output.getvalue())
 
+    def test_empty_log_returns_zero(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'traces.jsonl'
+            path.write_text('', encoding='utf-8')
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = main([str(path), '--dry-run'])
+        self.assertEqual(code, 0)
+        self.assertEqual(output.getvalue(), '')
+
     def test_negative_retries_is_argument_error(self) -> None:
         with self.assertRaises(SystemExit) as raised:
             main(['traces.jsonl', '--max-retries', '-1'])
